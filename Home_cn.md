@@ -34,7 +34,7 @@
 * [nw.js命令行执行参数](wiki/Command-line-switches)
 * [[iframe的mini浏览器]]
 * [无边框窗口和拖拽范围](wiki/Frameless-window)
-* [[The Kiosk mode]] 译者注:一种比window常见的全屏更加完全的一种全屏模式
+* [[The Kiosk mode]] -- 译者注:一种比window常见的全屏更加完全的一种全屏模式
 * [[文件对话框]]
 * [[使用MP3和MP4(H.264)利用video和audio标签]]
 * [[第三方浏览器插件]]
