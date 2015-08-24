@@ -1,0 +1,23 @@
+##概述
+
+我们保留修改最小的Node和Chromium。只做了两件事：主回路的集成和上下文衔接。
+
+`node.js`和`Chromium`都有自己的主循环。因此需要一些努力，才能在`Chromium`运行。一个node-webkit的初始功能是从DOM**直接**调用Node方法，因此我们将它们集成到同一个线程。需要Node主循环的集成和一个Chromium渲染过程。
+
+为了使Node和DOM中的对象能互相指向对方，Node是使用与Chromium相同的V8引擎实例。两个世界的对象在连个`contexts`分别保持其命名空间的清洁。
+
+## 主回路的集成
+
+`Chromium`内部使用`MessageLoop`类和`MessagePump`支持事件循环，因为`node`使用`libuv`支持事件循环，所以我们需要实现一个新的采用`libuv`作为其底层事件库的`MessagePump`。该新型消息泵只在渲染过程中使用，也就是WebKit引擎所在的地方。
+
+可以看`base/message_pump_uv.cc`，`base/message_pump_uv.cc`，`base/message_loop.cc`和`base/message_loop.h`来理解我们到底做了什么。
+
+在Mac上是有很大差别的，可以看`base/message_pump_mac.h` 和`base/message_pump_mac.mm`。
+
+##上下文衔接：把插入节点的符号转换成的WebKit
+
+这是`node-webkit`中最重要也是最棘手的部分，首先我们为`node`初始化一个上下文，然后设置`node`的所有的东西在它之下，可以看`content/renderer/renderer_main.cc`，然后当WebKit到它的上下文下安装DOM，我们把一切从`node`移到`WebKit`，可以看`third_party/WebKit/Source/WebCore/bindings/v8/V8DOMWindowShell.cpp`的第346行。
+
+##节点开始渲染的过程
+
+虽然`node`有一个`Start`方法可以设置一切，它会将一切重定向到的自己的消息循环，所以我们把`Start`功能分为几部分，可以参考`third_party/node/src/node.cc`。
