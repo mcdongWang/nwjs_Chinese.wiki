@@ -20,4 +20,8 @@
 
 ##节点开始渲染的过程
 
-虽然`node`有一个`Start`方法可以设置一切，它会将一切重定向到的自己的消息循环，所以我们把`Start`功能分为几部分，可以参考`third_party/node/src/node.cc`。
+虽然`node`有`Start`方法可以用来设置一切，它会将一切重定向到的自己的消息循环，所以我们把`Start`功能分为几部分，可以参考`third_party/node/src/node.cc`。
+
+而且，由于`node`本身预执行一个脚本文件，还有一些处理脚本执行的逻辑保存在`third_party/node/src/node.js`，我们要大量的修改，并使用一些技巧，让其模块系统在`node-webkit`下运行。
+
+另一个修改被放在`third_party/WebKit/Source/WebCore/bindings/v8/V8DOMWindowShell.cpp`第363行，我们在WebKit初始化后插入一些脚本，所以`node`可以得到正确的`pathname`和`filename`,这是`require`至关重要的功能。
